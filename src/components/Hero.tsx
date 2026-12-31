@@ -1,5 +1,6 @@
 'use client';
 
+import { navItems } from '@/lib/siteNavigation';
 import Particles from '@/components/effects/Particles';
 
 const Hero = () => {
@@ -27,14 +28,7 @@ const Hero = () => {
         </h1>
 
         <div className="theme-actions flex flex-wrap gap-3 mt-10">
-          {[
-            { name: 'About', section: 1 },
-            { name: 'Experience', section: 2 },
-            { name: 'Education', section: 3 },
-            { name: 'Skills', section: 4 },
-            { name: 'Photography', section: 5 },
-            { name: 'Contact', section: 6 }
-          ].map((item) => (
+          {navItems.map((item) => (
             <button
               key={item.name}
               onClick={() => {

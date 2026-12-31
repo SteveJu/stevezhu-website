@@ -1,3 +1,4 @@
+import { showPhotography } from '@/lib/siteNavigation';
 import { NextResponse } from 'next/server';
 import { isOwnerUnlocked } from '@/lib/ownerAuth';
 import {
@@ -7,6 +8,9 @@ import {
 } from '@/lib/photographyState';
 
 export async function GET() {
+  if (!showPhotography) {
+    if (!(await isOwnerUnlocked())) return new NextResponse(null, { status: 404 });
+  }
   try {
     return NextResponse.json({
       payload: await loadPhotographyPayload(),

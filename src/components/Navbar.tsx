@@ -5,15 +5,9 @@ import Image from 'next/image';
 import { useState, useEffect } from 'react';
 import SiteModeToggle from './SiteModeToggle';
 
-const navItems = [
-  { name: 'About', section: 1 },
-  { name: 'Experience', section: 2 },
-  { name: 'Education', section: 3 },
-  { name: 'Skills', section: 4 },
-  { name: 'Photography', section: 5 },
-  { name: 'Contact', section: 6 }
-];
-const sectionIds = ['1', '2', '3', '4', '5', '6'];
+import { navItems } from '@/lib/siteNavigation';
+
+const sectionIds = navItems.map((item) => String(item.section));
 
 const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);

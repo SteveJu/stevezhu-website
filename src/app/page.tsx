@@ -1,3 +1,4 @@
+import { showPhotography } from "@/lib/siteNavigation";
 import Navbar from "@/components/Navbar";
 import Hero from "@/components/Hero";
 import About from "@/components/About";
@@ -18,7 +19,7 @@ export default function Home() {
       <Experience />
       <Education />
       <TechnicalSkills />
-      <Photography />
+      {showPhotography && <Photography />}
       <BuildStudio />
       <Contact />
     </SiteModeFrame>
