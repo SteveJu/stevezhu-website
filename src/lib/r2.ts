@@ -47,7 +47,7 @@ export const createR2PublicUrl = (storageKey: string) => {
   return `${config.publicUrl}/${encodePath(storageKey)}`;
 };
 
-const createR2SignedUrl = (method: 'PUT' | 'DELETE', storageKey: string) => {
+const createR2SignedUrl = (method: 'GET' | 'PUT' | 'DELETE', storageKey: string) => {
   const config = getR2Config();
   if (!config) throw new Error('R2 is not configured.');
 
@@ -114,4 +114,9 @@ export const deleteR2Object = async (storageKey: string) => {
   if (!response.ok && response.status !== 404) {
     throw new Error(`Failed to delete R2 object: ${response.status}`);
   }
+};
+
+export const readR2Object = async (storageKey: string) => {
+  const { signedUrl } = createR2SignedUrl('GET', storageKey);
+  return fetch(signedUrl, {cache: 'no-store'});
 };
