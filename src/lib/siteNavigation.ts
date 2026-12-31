@@ -1,5 +1,5 @@
-// Rebuild with NEXT_PUBLIC_SHOW_PHOTOGRAPHY=true once the catalog is available.
-export const showPhotography = process.env.NEXT_PUBLIC_SHOW_PHOTOGRAPHY === 'true';
+// Rebuild with NEXT_PUBLIC_SHOW_PHOTOGRAPHY=false to hide the gallery.
+export const showPhotography = process.env.NEXT_PUBLIC_SHOW_PHOTOGRAPHY !== 'false';
 
 export const navItems = [
   { name: 'About', section: 1 },

@@ -8,18 +8,20 @@ import {
 } from '@/lib/photographyState';
 
 export async function GET() {
-  if (!showPhotography) {
-    if (!(await isOwnerUnlocked())) return new NextResponse(null, { status: 404 });
-  }
+  const owner = await isOwnerUnlocked();
+  if (!showPhotography && !owner) return new NextResponse(null, { status: 404 });
+
   try {
-    return NextResponse.json({
-      payload: await loadPhotographyPayload(),
-    });
-  } catch (error) {
+    const payload = await loadPhotographyPayload();
+    const albums = payload.albums.filter((album) => album.isPublished);
+    const albumIds = new Set(albums.map((album) => album.id));
+    const photos = payload.photos.filter((photo) => photo.isPublished && albumIds.has(photo.albumId));
     return NextResponse.json(
-      { error: error instanceof Error ? error.message : 'Failed to load photography state.' },
-      { status: 500 },
+      { payload: owner ? payload : { albums, photos } },
+      { headers: { 'Cache-Control': 'private, no-store' } },
     );
+  } catch {
+    return NextResponse.json({ error: 'Failed to load photography state.' }, { status: 500 });
   }
 }
 
