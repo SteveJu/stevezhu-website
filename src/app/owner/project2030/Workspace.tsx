@@ -33,7 +33,7 @@ import {
   shift,
   study,
   minutes,
-  guides,
+  monthlyGuides,
   type Journal,
   type Entry,
 } from "./model";
@@ -72,6 +72,7 @@ async function request(payload: object) {
 }
 export default function Workspace() {
   const [data, setData] = useState<Journal>();
+  const guides = monthlyGuides(data);
   const [dark, setDark] = useState(false);
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);

@@ -1,6 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { annual, weekOf, minutes } from "../src/app/owner/project2030/model.ts";
+import {
+  annual,
+  weekOf,
+  minutes,
+  monthlyGuides,
+} from "../src/app/owner/project2030/model.ts";
 test("New York weeks span years, annual goals do not", () => {
   const dates = weekOf("2027-01-01");
   assert.equal(dates[0], "2026-12-28");
@@ -43,4 +48,18 @@ test("device-only log, duplicate, zero, void and review", () => {
   assert.equal(store.entries[0].voided, true);
   change(store, { action: "review", date, body: "test" }, date);
   assert.match(store.reviews[date], /test/);
+});
+
+test("reading follows the plan during kickoff, month changes and revisions", () => {
+  const plan = {
+    books: ["A", "B"],
+    months: [{ reading: "first" }, { reading: "second" }],
+  };
+  const read = (today) => monthlyGuides({ today, plans: { 2027: plan } })[1];
+  assert.equal(read("2026-12-31").title, "A");
+  assert.equal(read("2027-01-31").prompt, "first");
+  assert.equal(read("2027-02-01").title, "B");
+  plan.books[1] = "C";
+  assert.equal(read("2027-02-01").title, "C");
+  assert.equal(read("2028-01-01").title, "");
 });

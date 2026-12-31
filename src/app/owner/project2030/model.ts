@@ -32,7 +32,7 @@ export function study(rows: Entry[]) {
 export function minutes(rows: Entry[]) {
   return study(rows).reduce((n, e) => n + (e.minutes ?? 0), 0);
 }
-export const guides = [
+const guides = [
   {
     area: "ai",
     title: "Judge 评估与抽样",
@@ -43,10 +43,9 @@ export const guides = [
   },
   {
     area: "read",
-    title: "Power",
-    detail: "第 1 章 · 通勤阅读",
-    prompt:
-      "读完第一章，选一个资源分配决策。谁能提议、否决和执行？哪些是观察，哪些是推测？",
+    title: "",
+    detail: "通勤阅读",
+    prompt: "读完一章后，哪条观点能改变你下一次做决定的方式？",
     hint: "记录章节，用自己的话复述，提出一个反例和行动。",
   },
   {
@@ -96,4 +95,24 @@ export type WeekPlan = {
 };
 export function nextWeek(weeks: WeekPlan[], today: string) {
   return weeks.find((w) => w.end >= today);
+}
+
+// During the December kickoff, preview January's book from the first plan.
+export function monthlyGuides(data?: Pick<Journal, "plans" | "today">) {
+  if (!data) return guides;
+  const year = data.today.slice(0, 4);
+  const first = Object.keys(data.plans).sort()[0];
+  const kickoff = year < first;
+  const plan = data.plans[kickoff ? first : year];
+  const index = kickoff ? 0 : Number(data.today.slice(5, 7)) - 1;
+  return guides.map((g) =>
+    g.area !== "read"
+      ? g
+      : {
+          ...g,
+          title: plan?.books[index] ?? "",
+          detail: plan ? index + 1 + " 月 · 通勤阅读" : g.detail,
+          prompt: plan?.months?.[index]?.reading ?? g.prompt,
+        },
+  );
 }
