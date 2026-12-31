@@ -71,6 +71,12 @@ export type Plan = {
   quarters: string[];
   goals: string[];
   books: string[];
+  companions?: {
+    title: string;
+    prompt: string;
+    practiceSelected?: boolean;
+    practicePrompt?: string;
+  }[];
   hours: Record<string, number>;
 };
 export function annual(events: Entry[], year: string) {
@@ -97,22 +103,45 @@ export function nextWeek(weeks: WeekPlan[], today: string) {
   return weeks.find((w) => w.end >= today);
 }
 
-// During the December kickoff, preview January's book from the first plan.
-export function monthlyGuides(data?: Pick<Journal, "plans" | "today">) {
-  if (!data) return guides;
+export function readingPair(plan: Plan, index: number) {
+  const other = plan.companions?.[index];
+  const book = plan.books[index];
+  if (!book) return [];
+  const practice = {
+    title: book,
+    label: "实战与职业发展" + (other?.practiceSelected ? " · 选读" : ""),
+    prompt:
+      plan.months?.[index]?.reading ??
+      other?.practicePrompt ??
+      guides[1].prompt,
+  };
+  return other
+    ? [
+        practice,
+        { title: other.title, label: "学术与认知拓展", prompt: other.prompt },
+      ]
+    : [practice];
+}
+
+type ReadingCalendar = Pick<Journal, "plans" | "today">;
+export function currentReading(data?: ReadingCalendar) {
+  if (!data) return [];
   const year = data.today.slice(0, 4);
   const first = Object.keys(data.plans).sort()[0];
   const kickoff = year < first;
   const plan = data.plans[kickoff ? first : year];
   const index = kickoff ? 0 : Number(data.today.slice(5, 7)) - 1;
+  return plan
+    ? readingPair(plan, index).map((book) => ({
+        ...book,
+        detail: index + 1 + " 月 · " + book.label,
+      }))
+    : [];
+}
+
+export function monthlyGuides(data?: ReadingCalendar) {
+  const [first] = currentReading(data);
   return guides.map((g) =>
-    g.area !== "read"
-      ? g
-      : {
-          ...g,
-          title: plan?.books[index] ?? "",
-          detail: plan ? index + 1 + " 月 · 通勤阅读" : g.detail,
-          prompt: plan?.months?.[index]?.reading ?? g.prompt,
-        },
+    g.area === "read" && first ? { ...g, ...first } : g,
   );
 }

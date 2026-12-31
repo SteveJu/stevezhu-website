@@ -5,6 +5,7 @@ import {
   weekOf,
   minutes,
   monthlyGuides,
+  currentReading,
 } from "../src/app/owner/project2030/model.ts";
 test("New York weeks span years, annual goals do not", () => {
   const dates = weekOf("2027-01-01");
@@ -62,4 +63,27 @@ test("reading follows the plan during kickoff, month changes and revisions", () 
   plan.books[1] = "C";
   assert.equal(read("2027-02-01").title, "C");
   assert.equal(read("2028-01-01").title, "");
+});
+
+test("both tracks follow the current month without adding labels to titles", () => {
+  const plan = {
+    books: ["A", "B"],
+    months: [{ reading: "one" }, { reading: "two" }],
+    companions: [
+      { title: "C", prompt: "three" },
+      { title: "D", prompt: "four", practiceSelected: true },
+    ],
+  };
+  const pair = (today) => currentReading({ today, plans: { 2027: plan } });
+  assert.deepEqual(
+    pair("2026-12-30").map((b) => b.title),
+    ["A", "C"],
+  );
+  assert.deepEqual(
+    pair("2027-02-01").map((b) => b.prompt),
+    ["two", "four"],
+  );
+  assert.match(pair("2027-02-01")[0].label, /选读/);
+  assert.equal(pair("2027-02-01")[0].title, "B");
+  assert.equal(pair("2028-02-01").length, 0);
 });

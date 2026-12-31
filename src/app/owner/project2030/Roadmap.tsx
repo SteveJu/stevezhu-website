@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRight } from "lucide-react";
-import { nextWeek, type Plan, type WeekPlan } from "./model";
+import { readingPair, nextWeek, type Plan, type WeekPlan } from "./model";
 
 function Week({
   item,
@@ -111,11 +111,16 @@ export default function Roadmap({
         {month} 月 · {m?.title ?? "下半年候选安排"}
       </h2>
       <div className="record">
-        <b>{plan.books[month - 1]}</b>
+        {readingPair(plan, month - 1).map((book) => (
+          <div key={book.title} className="mb-4">
+            <small>{book.label}</small>
+            <b className="block">{book.title}</b>
+            <p>{book.prompt}</p>
+          </div>
+        ))}
         {month === 1 && <p>1–3 日　{plan.prep}</p>}
         {m ? (
           <>
-            <p>阅读　{m.reading}</p>
             <p>学习　{m.study}</p>
             <p>活动　{m.activity}</p>
             <p>验收　{m.check}</p>

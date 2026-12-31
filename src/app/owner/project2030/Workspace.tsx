@@ -34,6 +34,8 @@ import {
   study,
   minutes,
   monthlyGuides,
+  currentReading,
+  readingPair,
   type Journal,
   type Entry,
 } from "./model";
@@ -161,7 +163,22 @@ export default function Workspace() {
   const current = events.filter((e) => week.includes(e.day));
   const studied = study(current);
   const shorts = current.flatMap((e) => (e.shorts === null ? [] : [e.shorts]));
-  const guide = guides[tab - 1];
+  const choices = currentReading(data);
+  const catalog = Object.values(plans).flatMap((p) =>
+    p.books.flatMap((_, i) => readingPair(p, i)),
+  );
+  const selectedBook =
+    choices.find((b) => b.title === subject) ??
+    catalog.find((b) => b.title === subject);
+  const guide =
+    tab === 2 && subject
+      ? {
+          ...guides[1],
+          title: subject,
+          detail: selectedBook?.label ?? "自由阅读",
+          prompt: selectedBook?.prompt ?? "这次阅读改变了你的哪个判断？",
+        }
+      : guides[tab - 1];
   const entries =
     tab === 4
       ? current
@@ -500,7 +517,14 @@ export default function Workspace() {
                           <b>Q{i + 1}</b>
                           <p>{q}</p>
                           <small>
-                            {plan.books.slice(i * 3, i * 3 + 3).join(" · ")}
+                            {plan.books
+                              .slice(i * 3, i * 3 + 3)
+                              .flatMap((_, j) =>
+                                readingPair(plan, i * 3 + j).map(
+                                  (b) => b.title,
+                                ),
+                              )
+                              .join(" · ")}
                           </small>
                         </article>
                       ))
@@ -536,6 +560,22 @@ export default function Workspace() {
               <section className="panel">
                 {guide ? (
                   <>
+                    {tab === 2 && choices.length > 1 && (
+                      <div className="mb-4 grid grid-cols-2 gap-2">
+                        {choices.map((b) => (
+                          <button
+                            type="button"
+                            aria-pressed={subject === b.title}
+                            className={subject === b.title ? "primary" : "chip"}
+                            key={b.title}
+                            style={{ whiteSpace: "normal", minWidth: 0 }}
+                            onClick={() => setSubject(b.title)}
+                          >
+                            {b.title}
+                          </button>
+                        ))}
+                      </div>
+                    )}
                     <h2>{guide.title}</h2>
                     <small>{guide.detail}</small>
                     <p className="my-4">{guide.prompt}</p>
@@ -607,7 +647,7 @@ export default function Workspace() {
                               ...new Set([
                                 guide.title,
                                 ...(tab === 2
-                                  ? Object.values(plans).flatMap((p) => p.books)
+                                  ? catalog.map((b) => b.title)
                                   : []),
                                 ...entries.flatMap(
                                   (e) => e.note.match(/^「(.+?)」/)?.[1] || [],

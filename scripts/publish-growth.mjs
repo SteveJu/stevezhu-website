@@ -22,6 +22,7 @@ const fields = [
   "base",
   "stretch",
   "books",
+  "companions",
   "hours",
   "quarters",
   "months",
